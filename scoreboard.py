@@ -17,6 +17,8 @@ class ScoreBoard(Turtle):
         self.points = 0
         self.stage = 1
         self.lives = 3
+        self.hideturtle()
+        self.penup()
                
         
         # Score Writer
@@ -37,7 +39,7 @@ class ScoreBoard(Turtle):
         self.lives_writer = Turtle() 
         self.lives_writer.hideturtle() 
         self.lives_writer.penup() 
-        self.lives_writer.color("white") 
+        self.lives_writer.color("orange") 
         self.lives_writer.goto(0, 300)
         
         self.game_over_writer = Turtle()

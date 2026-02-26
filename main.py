@@ -20,10 +20,15 @@ class Game:
         self.wall.make_wall()  # creates the wall
         self.sb = ScoreBoard() # creates the scoreboard
         self.setup_controls()
+        # Create the overlay turtle
+        self.overlay = turtle.Turtle()
+        self.blink_overlay = turtle.Turtle()
         self.game_over_shown = False
+        
 
     def setup_screen(self):
         """Screen Settings """
+
         self.screen.bgcolor('black')
         self.screen.setup(width=640, height=800)
         self.screen.setworldcoordinates(-320, -400, 320, 400)
@@ -34,6 +39,7 @@ class Game:
         self.ball = Ball()
         self.paddle = Paddle()
         self.ball.reset()
+        
        
     def setup_controls(self):
         # User controls
@@ -181,6 +187,8 @@ class Game:
 
         
     def run(self):
+        self.screen.onkeypress(None, "space")
+        self.remove_overlay()
         # Game Loop
         while self.game_is_on:
             if self.sb.lives == 0 and not self.game_over_shown:
@@ -198,10 +206,81 @@ class Game:
 
                 sleep(self.ball.move_speed)
                 self.screen.update()        
-       
+
+
+    def draw_overlay(self):
+        # Setup the screen
+        # screen = turtle.Screen()
+        # screen.bgcolor("black")
+        # screen.setup(width=640, height=800)
+        # screen.tracer(0) # Stops animation for instant drawing
+
+        
+        self.overlay.hideturtle()
+        self.overlay.penup()
+        self.overlay.color("white")
+
+        # 1. Draw Title
+        self.overlay.goto(0, 350)
+        self.overlay.write("BREAKAWAY", align="center", font=("Courier", 40, "bold"))
+
+        # 2. Draw Objective Box
+        self.overlay.goto(0, 250)
+        self.overlay.write("OBJECTIVE:", align="center", font=("Courier", 18, "bold"))
+        self.overlay.goto(0, 230)
+        self.overlay.write("Clear all the bricks twice to win!", align="center", font=("Courier", 14, "normal"))
+
+        # 3. Draw Controls
+        self.overlay.goto(0, -20)
+        self.overlay.write("CONTROLS:", align="center", font=("Courier", 18, "bold"))
+        
+        # Table-like layout for controls
+        controls = [
+            ("Left Arrow or A", "Move Paddle Left"),
+            ("Right Arrow or D", "Move Paddle Right"),
+            ("Esc", "to exit")
+        ]
+        
+        start_y = -50
+        for key, action in controls:
+            self.overlay.goto(-200, start_y)
+            self.overlay.write(key, align="left", font=("Courier", 12, "bold"))
+            self.overlay.goto(200, start_y)
+            self.overlay.write(action, align="right", font=("Courier", 12, "italic"))
+            start_y -= 25
+
+        def blink():
+            if self.blink_state:
+                self.blink_overlay.clear()
+            else:
+                self.blink_overlay.write("HIT SPACEBAR TO START", align="center", font=("Courier", 20))
+            self.blink_state = not self.blink_state
+            self.screen.ontimer(blink, 1000) # blinks every 500 ms
+            
+
+        # 4. Flashy "Start" Message
+        self.blink_overlay.hideturtle()
+        self.blink_overlay.penup()
+        self.blink_overlay.goto(0, -180)
+        self.blink_overlay.color("yellow")
+        self.blink_overlay.write("HIT SPACEBAR TO START", align="center", font=("Courier", 20))
+        self.blink_state = False        
+        blink()
+        self.screen.onkeypress(self.run, "space")
+        self.screen.onkeypress(self.screen.bye, 'Escape')
+        self.screen.update()
+        
+    def remove_overlay(self):
+        """Remove the overlay once the game starts."""
+        self.overlay.clear()
+        self.blink_overlay.clear()
+
+        
 
 if __name__ == "__main__":
     game = Game()
-    game.run()
+    game.draw_overlay()
+    # Keep window open 
+    turtle.done()
         
 
